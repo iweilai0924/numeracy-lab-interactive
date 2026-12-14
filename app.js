@@ -3,36 +3,35 @@ const $=selector=>document.querySelector(selector), $$=selector=>[...document.qu
 const ui=$('#game'),screenBox=$('#cinema'),movie=$('video'),note=$('#notebook'),tutor=$('#tutor')
 const I=n=>'<svg aria-hidden="true"><use href="#'+n+'"/></svg>'
 const face=(j=0,klass='')=>friend(j%2,klass)
-const key='numlab:square:1.5:static',stages=['找空位','拼地板','寫算式','換數字']
-const segments={
- prologue:[0,7.54,'序章　廣場的缺口'],
- survey:[3.9,8.65,'沿著外框，看看四個角'],
- measure:[7.1,12.95,'兩條邊，兩個方向'],
- hintTurn:[14.6,18.43,'試著把一塊轉過來'],
- rotate:[12.2,23.47,'兩塊能不能重疊？'],
- again:[16,24.15,'疊在一起，還是兩塊'],
- combine:[23.47,30.37,'四塊地板，合成一個正方形'],
- magic:[30.37,40,'終章　不斷變化的廣場'],
- full:[0,40,'消失的兩塊　原片']
-}
-const blurbs={squares:'就算移動綠色地板，空位也還在。看看右上角和左下角。',single:'ab 是一塊的面積。另一塊轉了方向，也要算進去嗎？',turn:'長邊的方向不一樣。轉 90°，再試一次。',taken:'那一格已經鋪好，試試另一格。',shape:'把拼片放到有虛線的空位。',sum:'加起來是長度。想算面積，想想一排幾格、共有幾排。',sides:'a × a 算的是左上角那一塊。右上角和它一樣高，寬也相同嗎？',coeff:'2 是塊數。每塊有多大？把兩個資訊放在一起。',merge:'把右上和左下分開寫，再用加號把它們接起來。',empty:'先填入你的想法，或找 NumNum 一起想。',number:'請填計算後的格數，用整數作答。',whole:'你算的是整座廣場。這次只需要奶油色的部分。'}
-function loadGame(){try{
+const key='numlab:square:1.7:branches',stages=['找空位','拼地板','寫算式','換數字']
+const segments=Lesson.segments
+const blurbs={squares:'沿著外框，數數看還有幾個問號。',single:'ab 是一塊的面積。另一塊轉了方向，也要算進去嗎？',turn:'長邊的方向不一樣。轉 90°，再試一次。',taken:'那一格已經鋪好，試試另一格。',shape:'把拼片放到有虛線的空位。',sum:'加起來是長度。想算面積，想想一排幾格、共有幾排。',sides:'a × a 算的是左上角那一塊。右上角和它一樣高，寬也相同嗎？',coeff:'2 是塊數。每塊有多大？把兩個資訊放在一起。',merge:'把右上和左下分開寫，再用加號把它們接起來。',empty:'先填入你的想法，或找 NumNum 一起想。',number:'請填計算後的格數，用整數作答。',whole:'你算的是整座廣場。這次只需要奶油色的部分。'}
+const demo=new URLSearchParams(location.search).get('try')
+const trial=Lesson.branches.find(row=>row.id===demo)
+function loadGame(){if(trial)return null;try{
  const x=JSON.parse(localStorage.getItem(key))
  if(x&&Number.isInteger(Rules.earned(x))&&Array.isArray(x.record)&&x.record.length===4&&Number.isSafeInteger(x.asks)&&(!x.clip||Object.hasOwn(segments,x.clip))&&Array.isArray(x.filled)&&Number.isInteger(x.a)&&x.a>0&&x.a<10)return x
 }catch(e){}return null}
 let s=loadGame(),home=true,muted=false,scene='',limit=0,loopTimer,mode='off',dialogHistory=[],stamp=0,drag=null
-function save(){try{if(s)localStorage.setItem(key,JSON.stringify(s))}catch(e){}}
+function save(){try{if(!trial&&s)localStorage.setItem(key,JSON.stringify(s))}catch(e){}}
 const audio={};function fx(id){if(muted)return;try{let track=audio[id]??=new Audio('assets/'+id+'.ogg');track.currentTime=0;track.volume=.32;track.play().catch(()=>{})}catch(e){}}
-function sound(){movie.muted=muted;$('#mute').innerHTML=I(muted?'quiet':'vol');$('#mute').setAttribute('aria-label',muted?'開啟聲音':'關閉聲音')}
+function sound(){movie.muted=muted;media().muted=muted;$('#mute').innerHTML=I(muted?'quiet':'vol');$('#mute').setAttribute('aria-label',muted?'開啟聲音':'關閉聲音')}
 function sparkle(){
  $('#glitter').innerHTML=Array.from({length:21},(_,i)=>'<i style="--x:'+Math.round(320*Math.sin(i*2.4))+'px;--y:'+Math.round(295*Math.cos(i*2.4))+'px;--d:'+i*11+'ms">✦</i>').join('')
 }
 function clearHistory(){stamp++;dialogHistory=[];$('#send button').disabled=false;$('#thread').innerHTML='';$('#ask').value=''}
-function newGame(){s=Rules.fresh();save();clearHistory();start()}
-function start(){home=false;redraw();if(s.clip)showClip(s.clip)}
+function newGame(){stopBranch();s=Rules.fresh();save();clearHistory();start()}
+function start(){
+ home=false;document.body.className='playing'
+ screenBox.hidden=false;$('.stage').append(ui);route()
+ if(s.clip)showClip(s.clip)
+ else pauseForTask(true)
+}
 function title(){
- clearTimeout(restTimer);home=true;$('#route').innerHTML='';document.body.className='cover'
- ui.innerHTML='<div class="opening"><div class="intro"><p class="overline"><span>數感故事宇宙</span>　✦　冒險 01</p><h1>消失的<span>兩塊</span></h1><div class="lead">森林廣場的地板，怎麼鋪不滿？<br>跟著 NumNum 和 Numi，找回完整的正方形。</div><button class="gold start" data-a="start">'+I('play')+(s?(s.phase==='won'&&!s.clip?'查看成果':'繼續冒險'):'開始冒險')+'</button>'+(s?'<button class="link" data-a="reset">重新開始</button>':'')+'<div class="fine">完全平方公式　<span>✦</span>　4 個任務</div></div><div class="illustration" aria-hidden="true">'+board(true)+face(0,'float1')+face(1,'float2')+'<i class="star one">✦</i><i class="star two">✧</i><i class="star three">✦</i></div></div>'
+ stopBranch()
+ clearTimeout(restTimer);clearInterval(loopTimer);movie.pause();scene='';screenBox.before(ui)
+ ui.hidden=false;ui.inert=false;screenBox.hidden=true;home=true;$('#route').innerHTML='';document.body.className='cover'
+ ui.innerHTML='<div class="opening"><div class="intro"><p class="overline"><span>數感故事宇宙</span>　✦　冒險 01</p><h1>消失的<span>兩塊</span></h1><div class="lead">森林廣場的地板，怎麼鋪不滿？<br>跟著 NumNum 和 Numi，找回完整的正方形。</div><button class="gold start" data-a="start">'+I('play')+(s?(s.phase==='won'&&!s.clip?'查看成果':'繼續冒險'):'開始冒險')+'</button>'+(s?'<button class="link" data-a="reset">重新開始</button>':'')+'<div class="fine">完全平方公式　<span>✦</span>　4 個任務　·　分支解說版</div></div><div class="illustration" aria-hidden="true">'+board(true)+face(0,'float1')+face(1,'float2')+'<i class="star one">✦</i><i class="star two">✧</i><i class="star three">✦</i></div></div>'
 }
 function board(hero=false){
  const p=hero?'hero':s.phase,n=p==='test'||p==='won',a=n?s.a:6,b=10-a
@@ -62,7 +61,8 @@ function hintText(){
   if(h==='sides')return '先算一塊長方形。每排有 '+s.a+' 格，共有 '+(10-s.a)+' 排，另一塊呢？'
  }
  if(s.phase==='merge'&&h==='squares')return '兩個平方已經在式子的兩端了。中間只要填奶油色的面積。'
- if(s.phase==='look'&&h==='single')return '先遮住右上角。左下角能一起被蓋住嗎？'
+ if(s.phase==='look'&&h==='single')return '右上角用掉一塊了，左下角呢？'
+ if(s.phase==='area'&&h==='sum')return '每排的格數和排數，該怎麼合起來算面積？'
  return blurbs[h]||''
 }
 function work(){
@@ -89,7 +89,20 @@ function work(){
  '<div class="tip" role="status">'+(s.hint?'✦ '+hintText():'')+'</div>'+
  '<div class="help"><button data-a="talk">'+I('chat')+'問 NumNum</button><button data-a="see" data-v="'+guide+'">'+I('play')+(end?'重看結尾':'看提示動畫')+'</button></div></section></div>'
  if(p==='fit')bindPiece()
- if(s.hint)feedback(s)
+ // Blender projects the board through the active camera at each question.
+ const g=Lesson.geometry[p==='fit'||p==='area'?'look':p]
+ if(g){
+  const [x,y,X,Y]=g.board
+  const box=$('#model')
+  Object.assign(box.style,{left:(100*x)+'%',top:(100*y)+'%',width:((X-x)*100)+'%'})
+  if(p!=='test')box.style.setProperty('--cut',g.ratio*100+'%')
+ }
+ ui.dataset.phase=p
+ const rescue=explanation.find(p,s.hint)
+ if(rescue){
+  const again=$('[data-a=see]');again.innerHTML=I('play')+'再看解說'
+  again.setAttribute('aria-label','再看解說，'+rescue.title)
+ }else if(s.hint)feedback(s)
  idle()
  if(s.hint&&!s.clip&&$('#answer')&&!matchMedia('(pointer:coarse)').matches)$('#answer').focus({preventScroll:true})
 }
@@ -98,7 +111,7 @@ function redraw(){
  document.body.className='playing';route();work()
 }
 function act(x,from=null){
- if(scene||motionLock)return
+ if(scene||motionLock||explanation.media)return
  if(x==='rotate'&&s.phase!=='fit')return
  const source=from||$('#piece')?.getBoundingClientRect()
  const was=$('.board')?.getBoundingClientRect()
@@ -123,7 +136,11 @@ function act(x,from=null){
    acknowledge(prev,s.clip)
    return
   }
- }else fx('select_002')
+ }else{
+  const route=explanation.find(prev.phase,r)
+  if(explain(route))return
+  fx('select_002')
+ }
  redraw()
  if(prev.phase==='fit'&&source)land(source,x,r)
  if(r==='ok'){
@@ -163,37 +180,96 @@ function bindPiece(){
 }
 
 
-function filmEnd(){
+
+// The single visible player stays in place. Only the answer overlay changes.
+const pauseTimes=Lesson.stops
+const explanation=new BranchPlayer($('.stage'),Lesson.branches,{
+ begin(route){
+  movie.pause();clearTimeout(restTimer);clearInterval(loopTimer)
+  $('.screen').classList.remove('question')
+  $('.screen').classList.add('explaining')
+  $('#scene').textContent=route.title;$('#skip').textContent='回去試試';$('#time').value=0
+  ui.inert=true
+  if(!reduced())move(ui,[{opacity:1},{opacity:0}],170)
+  ui.classList.add('listening')
+ },
+ state:playState,
+ progress:v=>$('#time').value=v,
+ finish(route,reason){
+  clearBranchView()
+  if(home)return
+  pauseForTask(false)
+  if(reason==='unavailable'){
+   $('#scene').textContent='解說影片暫時無法播放'
+   $('.tip').textContent=hintText()||route.lines.at(-1)
+  }
+  const target=$('#answer')||$('.panel h2')
+  target?.focus({preventScroll:true})
+ }
+})
+function clearBranchView(){
+ $('.screen').classList.remove('explaining')
+ ui.classList.remove('listening')
+ ui.inert=false
+}
+function stopBranch(){explanation.close();clearBranchView()}
+function media(){return explanation.media||movie}
+function explain(route){
+ if(!route||scene||home||motionLock)return false
+ return explanation.open(route,muted)
+}
+function toggleMedia(){if(explanation.media)explanation.toggle();else movie.onclick()}
+
+function pauseForTask(seek){
+ movie.pause()
+ const t=pauseTimes[s.phase]
+ if(seek&&!movie.error&&Math.abs(movie.currentTime-t)>.055)movie.currentTime=t
+ $('#scene').setAttribute('role','status')
+ $('.screen').classList.add('question')
+ $('#time').value=t/40
+ $('#scene').textContent=s.phase==='won'?'冒險完成':'想一想，再繼續'
+ ui.hidden=false;ui.inert=false
+ redraw()
+ if(!reduced()){
+  move($('.panel'),[{opacity:0,translate:'0 9px'},{opacity:1,translate:'0 0'}],390)
+  move($('.arena'),[{opacity:0},{opacity:1}],350)
+ }
+ if(s.phase==='won'){sparkle();celebrate()}
+}
+function filmEnd(skipped=false){
  if(!scene)return
- const freeze=snapshot();const done=scene;scene='';clearInterval(loopTimer);movie.pause()
- if(s?.clip===done){s.clip='';save()}
- screenBox.hidden=true;ui.hidden=false;redraw()
- enter(freeze,done)
- if(!home&&s.phase==='won'){sparkle();celebrate()}
+ const done=scene;scene='';clearInterval(loopTimer);movie.pause()
+ const main=s?.clip===done
+ if(main){s.clip='';save()}
+ pauseForTask(skipped===true||!main||Math.abs(movie.currentTime-pauseTimes[s.phase])>.095)
 }
 function playState(){
  const b=$('#toggle')
- b.setAttribute('aria-label',movie.paused?'播放':'暫停')
- b.innerHTML=I(movie.paused?'play':'pause')
+ b.setAttribute('aria-label',media().paused?'播放':'暫停')
+ b.innerHTML=I(media().paused?'play':'pause')
 }
+
 function showClip(k){
- clearTimeout(restTimer)
- const [t,to,name]=segments[k];scene=k;limit=to;ui.hidden=true;screenBox.hidden=false
- if(movie.error){filmEnd();return}
+ if(!k)return
+ clearTimeout(restTimer);clearInterval(loopTimer)
+ const [t,to,name]=segments[k]
+ scene=k;limit=to;ui.hidden=true;screenBox.hidden=false
+ $('.screen').classList.remove('question')
+ if(movie.error){$('.screen').classList.add('offline');filmEnd();return}
  $('#scene').textContent=name;$('#skip').textContent=k==='full'?'返回':k==='magic'?'查看成果':k===s?.clip?'進入任務':'回到任務'
- if(!reduced())$('.screen').animate([{opacity:.1,scale:'.975'},{opacity:1,scale:'1'}],{duration:265,easing:'ease-out'})
- $('#time').value=0;movie.currentTime=t;movie.volume=.67;movie.play().catch(()=>{if(movie.error)filmEnd()})
- clearInterval(loopTimer)
+ $('#time').value=t/40
+ if(Math.abs(movie.currentTime-t)>.095)movie.currentTime=t
+ movie.volume=.67;movie.play().catch(()=>{if(movie.error&&scene===k)filmEnd()})
  loopTimer=setInterval(()=>{
   if(!scene||movie.seeking||movie.readyState<2)return
-  $('#time').value=(movie.currentTime-t)/(limit-t)
-  if(movie.currentTime>=limit-.02)filmEnd()
- },34)
+  $('#time').value=movie.currentTime/40
+  if(movie.currentTime>=limit-.015)filmEnd()
+ },20)
  playState()
 }
 movie.onpause=movie.onplay=playState;movie.onended=filmEnd
-movie.onerror=()=>{if(scene)filmEnd()}
-movie.onclick=()=>movie.paused?movie.play():movie.pause()
+movie.onerror=()=>{$('.screen').classList.add('offline');if(scene)filmEnd()}
+movie.onclick=()=>{if(scene)movie.paused?movie.play().catch(()=>{}):movie.pause()}
 const closeBtn='<button data-a="close" aria-label="關閉" class="icon">'+I('close')+'</button>'
 function notebook(confirm=false){
  if(confirm){
@@ -247,21 +323,21 @@ document.addEventListener('click',e=>{
   case 'answer':act(v);break
   case 'place':act(b.dataset.slot);break
   case 'sound':muted=!muted;sound();fx('pluck_001');break
-  case 'log':resume=!!(scene&&!movie.paused);movie.pause();notebook();break
+  case 'log':resume=!!((scene||explanation.media)&&!media().paused);media().pause();notebook();break
   case 'close':endDialog();break
   case 'reset':notebook(true);break
   case 'restart':resume=false;endDialog();newGame();break
-  case 'see':showClip(s.phase==='won'?'magic':v);break
+  case 'see':if(!explain(explanation.find(s.phase,s.hint)))showClip(s.phase==='won'?'magic':v);break
   case 'full':showClip('full');break
-  case 'skip':filmEnd();break
-  case 'toggle':movie.onclick();break
-  case 'replay':showClip(scene);break
+  case 'skip':if(explanation.media)explanation.close('skip');else filmEnd(true);break
+  case 'toggle':toggleMedia();break
+  case 'replay':if(explanation.media)explanation.replay();else showClip(scene);break
   case 'talk':talk();break
   case 'suggest':ask(b.textContent);break
-  case 'extra':s={...s,phase:'test',a:s.a===6?7:s.a===7?4:6,hint:'',clip:''};clearHistory();save();redraw();break
+  case 'extra':s={...s,phase:'test',a:s.a===6?7:s.a===7?4:6,hint:'',clip:''};clearHistory();save();pauseForTask(true);break
  }
 })
-note.onclose=()=>{if(resume&&scene)movie.play();resume=false}
+note.onclose=()=>{if(resume&&!document.hidden){if(explanation.media)explanation.play();else if(scene)movie.play().catch(()=>{})}resume=false}
 document.addEventListener('submit',e=>{
  e.preventDefault();if(e.target.id==='solve')act($('#answer').value)
  if(e.target.id==='send')ask($('#ask').value)
@@ -273,10 +349,18 @@ document.addEventListener('input',e=>{
  $('.tip').textContent='';$('#answer').value=''
 })
 document.addEventListener('keydown',e=>{
- if(scene&&!note.open&&e.code==='Space'&&!e.target.closest('button')){e.preventDefault();movie.onclick()}
+ if((scene||explanation.media)&&!note.open&&e.code==='Space'&&!e.target.closest('button')){e.preventDefault();toggleMedia()}
 })
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&scene)movie.pause()})
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&(scene||explanation.media))media().pause()})
 $('#motes').innerHTML=Array.from({length:46},(_,i)=>'<i style="left:'+((i*151.1)%100)+'%;top:'+((i*89.37+9)%101)+'%;animation-delay:-'+(i%14)+'s;animation-duration:'+(8+i%7)+'s"></i>').join('')
-movie.onloadedmetadata=()=>{if(scene)movie.currentTime=segments[scene][0]}
+movie.onloadedmetadata=()=>{if(!home)movie.currentTime=scene?segments[scene][0]:pauseTimes[s.phase]}
 $('#tutor .chathead img').outerHTML=friend(0,'chatface');title();sound();ping()
 
+
+// Teacher shortcuts use a temporary state. Main learner progress is never overwritten.
+if(trial){
+ s=Rules.fresh();s.clip=''
+ if(['area','merge'].includes(trial.phase))s.filled=['right','down']
+ s.phase=trial.phase
+ start()
+}

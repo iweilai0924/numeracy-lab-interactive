@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="zh-Hant"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#092f2e"><title>消失的兩塊 V1.5  ·  數感故事宇宙</title>
+<meta name="theme-color" content="#092f2e"><title>消失的兩塊 V1.7  ·  數感故事宇宙</title>
 <link rel="icon" href="assets/Num_01.png">
-<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="motion.css"><script defer src="rules.js"></script><script defer src="tutor.js"></script><script defer src="motion.js"></script><script defer src="app.js"></script>
+<link rel="stylesheet" href="style.css?v=17"><link rel="stylesheet" href="motion.css?v=17"><link rel="stylesheet" href="continuous.css?v=17"><script defer src="rules.js?v=17"></script><script defer src="tutor.js?v=17"></script><script defer src="motion.js?v=17"></script><script defer src="lesson.js?v=17"></script><script defer src="branch-player.js?v=17"></script><script defer src="draft.js?v=17"></script><script defer src="app.js?v=17"></script>
 </head><body>
 <svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden"><defs>
 <symbol id="play" viewBox="0 0 24 24"><path d="M7 4v16l13-8z" fill="currentColor"/></symbol>
@@ -19,12 +19,12 @@
 <symbol id="chat" viewBox="0 0 24 24"><path d="M9 19H4l-2 3V9c0-5 4-7 10-7s10 3 10 8-4 9-10 9z"/><path d="M7 10h.1m5 0h.1m5 0h.1" stroke-width="3"/></symbol>
 </defs></svg>
 <div class="forest" aria-hidden="true"></div><div id="motes" aria-hidden="true"></div>
-<header><a href="#" class="logo" data-a="home" title="回到封面"><img src="assets/logo.png" alt="數感實驗室"></a>
+<header><a href="#" class="logo" aria-label="回到封面" data-a="home" title="回到封面"><img src="assets/logo.png" alt="數感實驗室"></a>
 <div id="route"></div><div class="toolbar"><button data-a="log" class="glass" aria-label="探險筆記"><svg><use href="#book"/></svg><span>探險筆記</span></button><button id="mute" data-a="sound" class="glass"></button></div></header>
 <main id="game"></main>
 <section id="cinema" hidden aria-label="動畫劇場">
- <div class="screen"><video playsinline preload="metadata" src="assets/film.mp4" aria-label="消失的兩塊動畫"></video>
- <div class="filmbar"><button class="glass" id="toggle" data-a="toggle"></button><button class="glass" data-a="replay" aria-label="重看這一段"><svg><use href="#again"/></svg></button><span id="scene"></span><progress id="time" max="1" value="0"></progress><button class="gold small" id="skip" data-a="skip"></button></div></div>
+ <div class="screen"><div class="stage"><video playsinline preload="metadata" src="assets/film.mp4" aria-label="消失的兩塊動畫"></video></div>
+ <div class="filmbar"><button class="glass" id="toggle" data-a="toggle"></button><button class="glass" data-a="replay" aria-label="重看這一段"><svg><use href="#again"/></svg></button><span id="scene"></span><progress aria-label="影片進度" id="time" max="1" value="0"></progress><button class="gold small" id="skip" data-a="skip"></button></div></div>
 </section>
 <dialog id="notebook" aria-label="探險筆記"></dialog>
 <dialog id="tutor" aria-labelledby="tutorname">

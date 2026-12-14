@@ -68,37 +68,8 @@ function acknowledge(prev,k){
  for(const [i,t] of $$('.milk').entries())move(t,[{scale:'1'},{scale:'.95'},{scale:'1'}],320,'ease-in-out',i*110)
  celebrate()
  motionLock=true;ui.inert=true
- setTimeout(()=>{motionLock=false;ui.inert=false;showClip(k)},reduced()?0:780)
-}
-function snapshot(){
- if(movie.readyState<2||movie.seeking||reduced()||movie.error||document.hidden)return null
- const rect=movie.getBoundingClientRect()
- if(!rect.width)return null
- const c=document.createElement('canvas')
- c.width=Math.min(1920,Math.ceil(rect.width*devicePixelRatio));c.height=Math.round(c.width*9/16)
- try{c.getContext('2d').drawImage(movie,0,0,c.width,c.height)}catch{return null}
- c.setAttribute('aria-hidden','true')
- Object.assign(c.style,{position:'fixed',pointerEvents:'none',zIndex:7,left:rect.left+'px',top:rect.top+'px',width:rect.width+'px',height:rect.height+'px',transformOrigin:'50% 46.5%'})
- return {c,rect}
-}
-function enter(frame,k){
- if(!frame||!$('.board'))return
- const {c,rect}=frame,box=$('.board').getBoundingClientRect()
- // In the source film the square spans 37.4% of the frame, centered at (50%,46.5%).
- const x=box.left+box.width/2-(rect.left+.5*rect.width)
- const y=box.top+box.height/2-(rect.top+.465*rect.height)
- const ratio=box.width/(rect.width*.374)
- const span=760
- document.body.append(c)
- move(c,[{transform:'none',opacity:1,clipPath:'inset(0% 0% 0% round 2%)'},
-  {opacity:1,offset:.32},{clipPath:'inset(13% 31.2% 20% round 2%)',offset:.58,opacity:1,filter:'blur(0px)'},{opacity:.97,offset:.78,filter:'blur(0px)'},
-  {transform:'translate('+x+'px,'+y+'px) scale('+ratio+')',clipPath:'inset(13% 31.2% 20% round 2%)',opacity:0,filter:'blur(5px)'}],span,'cubic-bezier(.42,0,.25,1)')?.finished.then(()=>c.remove(),()=>c.remove())
- move($('.board'),[{transform:'translate('+(-x)+'px,'+(-y)+'px) scale('+1/ratio+')',opacity:0},{opacity:0,offset:.78},{transform:'none',opacity:1}],span,'cubic-bezier(.42,0,.25,1)')
- move($('.panel'),[{opacity:0,transform:'translateY(16px)'},{opacity:1,transform:'none'}],410,soft,225)
- for(const el of $$('.mathline,.slider,.buddy,.bottle'))move(el,[{opacity:0},{opacity:1}],320,'ease-out',340)
- if(k==='prologue')glance($('.right'))
- // Have the lettering come into focus after the old painted labels disappear.
- for(const el of $$('.board .tile'))move(el,[{color:'transparent',textShadow:'none'},{}],200,'linear',505)
+ move(ui,[{opacity:1},{opacity:0}],275,'ease-in',490)
+ setTimeout(()=>{motionLock=false;ui.inert=false;showClip(k)},reduced()?0:765)
 }
 function settle(box){
  const el=$('.board'),next=el.getBoundingClientRect()

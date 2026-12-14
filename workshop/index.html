@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>分支影片製作台 · 數感實驗室</title>
+<link rel="icon" href="../assets/Num_01.png">
+<style>
+*{box-sizing:border-box}
+:root{font-family:"PingFang TC","Noto Sans TC",sans-serif;color:#133b35;background:#f5f5eb;--pine:#06483c;--teal:#0a7662;--gold:#ffdf8f;--rule:#dce4d8}
+body,h1,h2,p{margin:0}button,input,a{font:inherit}button,a{cursor:pointer}
+header{display:flex;justify-content:space-between;align-items:center;background:#063e36;color:#fbfff5;padding:16px max(4vw,calc((100% - 1240px)/2));gap:12px}
+header img{height:38px;display:block}header div{display:flex;gap:24px;align-items:center}header strong{font-size:17px;letter-spacing:.1em;padding-left:23px;border-left:1px solid #78a195}
+a{text-decoration:none;color:inherit}header a{font-weight:600;color:var(--gold);white-space:nowrap}
+main{max-width:1240px;width:92%;margin:30px auto 50px}.intro{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 24px}
+h1{font-size:clamp(27px,2.5vw,39px);letter-spacing:.035em}.intro p{margin:6px 0 0;color:#486860;font-size:15px}
+#health{font-weight:600;font-size:14px;color:#176849;background:#dfeddb;padding:8px 15px;border-radius:30px;white-space:nowrap}
+.grid{display:grid;grid-template-columns:31% minmax(0,1fr);gap:24px;align-items:start}
+aside,article{background:#fffefa;border:1px solid #dae1d4;border-radius:20px;overflow:hidden;box-shadow:0 5px 16px #28492106}
+aside{padding:7px 12px 14px}.group{display:flex;align-items:center;gap:8px;justify-content:space-between;padding:15px 10px 9px;font-size:13px;color:#577369;font-weight:600;letter-spacing:.05em}.group time{font-variant-numeric:tabular-nums;font-size:12px}
+.row{display:flex;align-items:center;gap:13px;text-align:left;width:100%;padding:14px 12px;border:0;border-radius:13px;color:inherit;background:none;line-height:1.5}
+.row:hover{background:#eff6eb}.row[aria-pressed=true]{background:var(--pine);color:white}
+.mark{display:grid;place-items:center;background:#efefe0;color:var(--pine);border-radius:11px;width:50px;height:50px;flex:none;font-weight:700;font-size:18px}
+.row[aria-pressed=true] .mark{background:var(--gold)}.row b{display:block;font-weight:650;font-size:16px}.row small{display:block;opacity:.8;font-size:13px}
+aside p{border-top:1px solid var(--rule);padding:14px 8px 2px;margin:10px 4px 0;font-size:13px;color:#62746a;line-height:1.75}
+.preview{padding:0 23px 18px}.top{display:flex;align-items:center;justify-content:space-between;padding:20px 0 16px;gap:12px}.top small{color:#567a6b;font-size:13px}.top a,#build{display:inline-flex;align-items:center;background:var(--pine);color:white;padding:10px 18px;border-radius:24px;font-size:14px;font-weight:600;white-space:nowrap}
+.top a{background:#fff1c9;color:#735319}h2{font-size:22px;margin:4px 0 0}
+video{border-radius:12px;background:#073831;display:block;width:100%;aspect-ratio:16/9;max-height:46vh}
+form{border-top:1px solid var(--rule);padding:18px 23px}
+.label{display:flex;justify-content:space-between;align-items:baseline;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.label small{color:#577369}.line{display:flex;align-items:center;gap:12px;margin:8px 0}
+.jump{border:0;background:none;font-variant-numeric:tabular-nums;color:#0b7461;font-weight:600;padding:8px 0;font-size:13px;min-width:58px}
+input{border:1px solid var(--rule);border-radius:9px;background:#fafbf6;min-width:0;flex:1;font-size:15px;color:#163a32;padding:9px 12px}
+:focus-visible{outline:3px solid #e6a738;outline-offset:2px}
+footer{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px}footer span{font-size:13px;color:#5f746e;line-height:1.55;overflow-wrap:anywhere}
+#build{border:0}#build:disabled{opacity:.48;cursor:default}
+@media(max-width:900px){.grid{grid-template-columns:1fr}.row{padding:8px 10px}.mark{width:42px;height:42px}.group{padding:10px}aside p{display:none}.intro{align-items:flex-start;flex-wrap:wrap}header strong{display:none}header img{height:29px}header a{font-size:14px}main{margin:17px auto}.preview,form{padding:0 12px 14px}form{padding-top:14px}h2{font-size:18px}.top a{padding:9px 13px}input{font-size:16px}}
+video{cursor:pointer;border-radius:12px 12px 0 0;object-fit:contain;background:#042d26}
+.transport{display:flex;align-items:center;gap:10px;background:#043b33;padding:6px 12px;border-radius:0 0 12px 12px;color:white;font-size:14px}
+.transport button{border:none;padding:5px 3px;background:transparent;color:#ffebaa;font-weight:600;min-width:62px}
+#full{font-size:21px;padding:1px;min-width:30px;color:white}#seek{padding:0;accent-color:#ffdf8f;cursor:pointer}#clock{font-size:13px;font-variant-numeric:tabular-nums}
+@media(min-width:950px) and (max-height:940px){
+ header{padding-block:11px}main{margin-top:16px}.intro{margin-bottom:14px}.intro p{margin-top:0}
+ h1{font-size:29px}.top{padding-block:10px}.preview{padding-bottom:12px}
+ form{padding-block:12px}.line{margin:5px 0}.line input{padding-block:7px}.label{margin-bottom:5px}footer{margin-top:8px}
+ video{max-height:41vh}
+}
+@font-face{font-family:round;src:url('../assets/jf-openhuninn-2.1.ttf')}
+#viewport{position:relative;background:#042d26;border-radius:12px 12px 0 0;overflow:hidden}
+#viewport:fullscreen{display:grid;place-content:center;width:100%;height:100%}
+#viewport:fullscreen video{width:min(100vw,177.77vh);height:auto;max-height:none}
+#viewport:fullscreen .draft-text{bottom:max(0px,calc((100vh - 56.25vw) / 2))!important;left:50%!important;transform:translateX(-50%)}
+.tools{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:12px}
+.tools button{border:0;padding:0;color:#126d59;font-size:14px;background:none}
+#health{color:#0a6153}
+</style></head>
+<body>
+<header><div><img src="../assets/logo.png" alt="數感實驗室"><strong>分支影片製作台</strong></div><a href="../" target="_blank" rel="noopener">試玩完整課程 ↗</a></header>
+<main>
+<div class="intro"><div><h1>消失的兩塊</h1><p>選一個學生的答案，看看他會收到哪一段解說。</p></div><span id="health">網頁試編版</span></div>
+<div class="grid">
+<aside><nav id="routes" aria-label="錯答分支"></nav><p>按「儲存草稿」，再從這題試玩。選擇上方標示的答案，就能看到你編輯的字幕。</p></aside>
+<article id="focus"><div class="preview">
+<div class="top"><div><small id="reason"></small><h2 id="title"></h2></div><a id="try" target="_blank" rel="noopener">從這題試玩 ↗</a></div>
+<div id="viewport"><video id="preview" playsinline preload="auto" aria-label="解說影片預覽"></video></div><div class="transport"><button id="play">▶ 播放</button><input type="range" min="0" max="1" step=".001" value="0" id="seek" aria-label="解說影片進度"><span id="clock"></span><button id="full" aria-label="全螢幕">⛶</button></div></div>
+<form><div class="label"><b>解說字幕</b><small>點時間預覽畫面，每句最多 26 字</small></div>
+<div id="lines"></div>
+<footer><span id="status" role="status">草稿只存在這個瀏覽器，公開課程維持原樣。</span><button id="build" disabled>儲存草稿</button></footer><div class="tools"><button type="button" id="reset">還原原始字幕</button><button type="button" id="download">下載這段字幕（SRT）</button></div>
+</form></article></div></main>
+<script src="../lesson.js?v=17"></script><script src="../draft.js?v=17"></script><script>
+const $=s=>document.querySelector(s), labels={look:'找空位',area:'算面積',merge:'寫算式'},
+ explanations={trace:'不缺，已經滿了',cover:'還缺一塊',rows:'把兩條邊長相加',compare:'兩條邊都用了 a',pair:'只算到一塊長方形'}
+let data={rows:Lesson.branches,stops:Lesson.stops},index=0,busy=false,dirty=false,track
+const v=$('#preview'),btn=$('#build'),statusText=$('#status')
+const fields=()=>[...document.querySelectorAll('#lines input')]
+function message(s){statusText.textContent=s}
+function previewPlay(){v.play().catch(e=>{if(e.name!=='AbortError')message('預覽暫時無法播放，請重新整理。')})}
+function time(n){return '0:'+n.toFixed(2).padStart(5,'0')}
+function render(){
+ const r=data.rows[index];dirty=false
+ $('#routes').replaceChildren()
+ data.rows.forEach((row,n)=>{
+  if(!n||data.rows[n-1].phase!==row.phase){
+   const g=document.createElement('div');g.className='group'
+   g.textContent=labels[row.phase]||row.phase
+   const stamp=document.createElement('time');stamp.textContent=time(data.stops[row.phase])
+   g.append(stamp);$('#routes').append(g)
+  }
+  const b=document.createElement('button');b.className='row';b.setAttribute('aria-pressed',n===index)
+  b.innerHTML='<span class="mark"></span><span><b></b><small></small></span>'
+  b.querySelector('.mark').textContent=row.sample;b.querySelector('b').textContent=explanations[row.id]||row.title
+  b.querySelector('small').textContent=row.title
+  b.onclick=()=>{if(busy||n===index)return;if(dirty&&!confirm('放棄這支影片尚未儲存的文字？'))return;index=n;render();if(innerWidth<=900)$('#focus').scrollIntoView({block:'start'})}
+  $('#routes').append(b)
+ })
+ $('#title').textContent=r.title;$('#reason').textContent='學生回答「'+r.sample+'」　·　'+r.seconds.toFixed(1)+' 秒'
+ $('#try').href='../?try='+encodeURIComponent(r.id)+'&draft=1'
+ v.src='../'+r.src
+ v.onloadedmetadata=()=>{v.currentTime=r.seconds*.81;$('#play').textContent='▶ 從頭播'}
+ v.onplay=()=>{$('#play').textContent='Ⅱ 暫停'}
+ v.onpause=()=>{$('#play').textContent=v.ended?'▶ 重播':'▶ 繼續'}
+ v.ontimeupdate=()=>{$('#clock').textContent=v.currentTime.toFixed(1)+' / '+r.seconds.toFixed(1)+'s';$('#seek').value=v.currentTime/r.seconds}
+ $('#seek').oninput=e=>{v.currentTime=e.target.value*r.seconds;if(v.paused)$('#play').textContent='▶ 繼續'}
+ $('#play').onclick=v.onclick=()=>{if(!v.paused){v.pause();return}if($('#play').textContent.includes('從頭')||v.ended)v.currentTime=0;previewPlay()}
+ $('#full').onclick=()=>{if($('#viewport').requestFullscreen)$('#viewport').requestFullscreen();else v.webkitEnterFullscreen?.()}
+ $('#lines').replaceChildren()
+ track?.destroy()
+ const saved=Drafts.read(r)
+ message(saved.some((s,i)=>s!==r.lines[i])?'已載入這個瀏覽器的草稿。':'草稿只存在這個瀏覽器，公開課程維持原樣。')
+ saved.forEach((line,i)=>{
+  const box=document.createElement('div');box.className='line'
+  const jump=document.createElement('button');jump.type='button';jump.className='jump'
+  const t=[.075,.363,.68][i]*r.seconds;jump.textContent='▶ '+t.toFixed(1)+'s';jump.onclick=()=>{v.currentTime=t;previewPlay()}
+  const input=document.createElement('input');input.value=line;input.maxLength=26;input.required=true;input.setAttribute('aria-label','第'+(i+1)+'句字幕')
+  input.oninput=()=>{dirty=fields().some((el,j)=>el.value.trim()!==Drafts.read(r)[j]);btn.disabled=busy||!dirty||fields().some(el=>!el.value.trim());track.update();message(dirty?'預覽已更新。儲存草稿後即可試玩。':'已儲存。')}
+  box.append(jump,input);$('#lines').append(box)
+ })
+ track=Drafts.captions(v,r,()=>fields().map(x=>x.value.trim()))
+ btn.disabled=true
+}
+$('form').onsubmit=e=>{
+ e.preventDefault()
+ try{
+  Drafts.write(data.rows[index],fields().map(x=>x.value.trim()))
+  dirty=false;btn.disabled=true;message('已儲存在此瀏覽器。按「從這題試玩」查看結果。')
+ }catch{message('無法儲存，請確認瀏覽器允許網站儲存資料。')}
+}
+$('#reset').onclick=()=>{
+ const row=data.rows[index]
+ if(!confirm('要還原這一段的三句原始字幕嗎？'))return
+ try{Drafts.write(row,row.lines);render()}catch{message('瀏覽器無法還原草稿。')}
+}
+$('#download').onclick=()=>{
+ const r=data.rows[index],lines=fields().map(x=>x.value.trim())
+ if(lines.some(x=>!x))return message('請先填完三句字幕。')
+ const times=[.025,.32,.625,.975].map(t=>new Date(Math.round(t*r.seconds*1000)).toISOString().slice(11,23).replace('.',','))
+ const text=lines.map((line,i)=>[i+1,times[i]+' --> '+times[i+1],line].join('\n')).join('\n\n')
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}));a.download=r.title+'.srt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
+}
+$('#try').onclick=e=>{if(dirty){e.preventDefault();message('請先儲存字幕草稿，再從這題試玩。')}}
+window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=true}})
+render()
+</script></body></html>
